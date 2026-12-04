@@ -7,16 +7,21 @@ maintainer:         kazu@iij.ad.jp
 author:             Kazu Yamamoto
 synopsis:           Hybrid Public Key Encryption
 description:
-    Hybrid Public Key Encryption defined in RFC9180
+    Hybrid Public Key Encryption defined in RFC9180, with the
+    MLKEM768-X25519 hybrid KEM of draft-ietf-hpke-pq
 
 category:           Cryptography
 build-type:         Simple
-extra-source-files: ChangeLog.md
+extra-source-files:
+    ChangeLog.md
+    test/vectors/README.md
+    test/vectors/xwing.json
 
 library
     exposed-modules:  Crypto.HPKE
                       Crypto.HPKE.DHKEM
                       Crypto.HPKE.Internal
+                      Crypto.HPKE.MLKEM768X25519
     other-modules:    Crypto.HPKE.AEAD
                       Crypto.HPKE.Context
                       Crypto.HPKE.ID
@@ -51,6 +56,7 @@ test-suite spec
                         A5Spec
                         A6Spec
                         DHKEMSpec
+                        MLKEM768X25519Spec
                         SecretSpec
                         Test
 
@@ -59,9 +65,11 @@ test-suite spec
     ghc-options:        -Wall -threaded -rtsopts
     build-depends:
         base >=4.9 && <5,
+        aeson,
         bytestring,
         base16-bytestring >=1.0 && <1.1,
         crypton >=2.1.8 && <2.4,
         hpke,
         hspec,
+        QuickCheck,
         ram >=0.19 && <0.23
