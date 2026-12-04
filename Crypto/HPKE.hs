@@ -51,7 +51,7 @@ import Crypto.HPKE.Setup
 import Crypto.HPKE.Types
 
 -- | Length of "enc", aka sender's public key.
---   'Nothing' for a KEM not registered in RFC 9180.
+--   'Nothing' for a KEM this package does not know.
 {- FOURMOLU_DISABLE -}
 nEnc :: KEM_ID -> Maybe Int
 nEnc DHKEM_P256_HKDF_SHA256   = Just  65
@@ -59,6 +59,7 @@ nEnc DHKEM_P384_HKDF_SHA384   = Just  97
 nEnc DHKEM_P521_HKDF_SHA512   = Just 133
 nEnc DHKEM_X25519_HKDF_SHA256 = Just  32
 nEnc DHKEM_X448_HKDF_SHA512   = Just  56
+nEnc MLKEM768_X25519          = Just 1120
 nEnc _                        = Nothing
 {- FOURMOLU_ENABLE -}
 
