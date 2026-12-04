@@ -6,6 +6,7 @@
 module Crypto.HPKE.KEM (
     HPKEKEM (..),
     KEMAlg (..),
+    toCryptoFailable,
     encapEnv,
     decapEnv,
 )
@@ -15,6 +16,7 @@ import Crypto.ECC (
     EllipticCurve (..),
     EllipticCurveDH (..),
  )
+import Crypto.Error (CryptoError (..))
 import Crypto.KEM (KEM (..))
 import Crypto.Random (MonadRandom)
 
@@ -84,6 +86,18 @@ class
 -- | A KEM that HPKE can run over, with its identity forgotten, for the
 -- table that turns a @KEM_ID@ into one.
 data KEMAlg = forall kem. HPKEKEM kem => KEMAlg (Proxy kem)
+
+-- | The class answers with a 'CryptoFailable', which carries a reason from
+-- a fixed list and not a message.  What is lost is the string; what each
+-- error means is kept.  'Crypto.HPKE.setupBaseS' and its neighbours turn
+-- the reason back into an 'EncapError' or a 'DecapError'.
+toCryptoFailable :: Either HPKEError a -> CryptoFailable a
+toCryptoFailable (Right a) = CryptoPassed a
+toCryptoFailable (Left e) = CryptoFailed $ case e of
+    DeserializeError _ -> CryptoError_PointFormatInvalid
+    EncapError _ -> CryptoError_ScalarMultiplicationInvalid
+    DecapError _ -> CryptoError_ScalarMultiplicationInvalid
+    _ -> CryptoError_ParameterInvalid
 
 ----------------------------------------------------------------
 
